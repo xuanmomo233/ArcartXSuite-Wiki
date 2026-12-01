@@ -19,22 +19,21 @@ description: "配置整个世界的默认旗标，并为局部区域设置飞行
 
 开启飞行、进入禁飞位置或保存影响飞行的规则后，模块会检查飞行状态。具有 `axs.regions.bypass` 的玩家可绕过飞行限制。
 
-在模块的 `config.yml` 中设置世界禁飞提示。只有实际命中世界默认禁飞、尝试飞行或正在飞行的玩家会收到提示。支持 `&` 颜色代码和 `{world}` 占位符。
+在模块的 `messages.yml` 中设置世界禁飞提示。只有实际命中世界默认禁飞、尝试飞行或正在飞行的玩家会收到提示。支持 `&` 颜色代码和 `{world}` 占位符。
 
 ```yaml
-notifications:
-  flight-denied:
-    default: "&c此世界禁止飞行。"
-    worlds:
-      world_pvp: "&c{world} 是对战世界，禁止飞行。"
-      world_event: ""
+flight-denied:
+  default: "&c此世界禁止飞行。"
+  worlds:
+    world_pvp: "&c{world} 是对战世界，禁止飞行。"
+    world_event: ""
 ```
 
 这个例子会为 `world_pvp` 显示专用提示，为 `world_event` 关闭提示。各世界是否禁飞仍由对应的 `fly` 旗标决定。保存配置后执行 `/axs reload regions`。
 
 ### 验收禁飞提示与区域例外
 
-1. 把命令里的 `world` 换成测试场地的实际世界名，并在 `notifications.flight-denied.worlds` 用同一个名字配置提示。选用具有飞行能力、无 `axs.regions.bypass` 的普通测试账号，站在世界内但不在 `arena` 中。
+1. 把命令里的 `world` 换成测试场地的实际世界名，并在 `flight-denied.worlds` 用同一个名字配置提示。选用具有飞行能力、无 `axs.regions.bypass` 的普通测试账号，站在世界内但不在 `arena` 中。
 2. 尝试起飞，预期无法起飞并收到聊天提示。为在线玩家 Alex 查询 `/rg why fly Alex`，规则来源应为当前世界的 `__global__`。
 3. 进 `arena` 后再起飞，确认该区域允许账号已有的飞行能力。在飞行中越过边界回到禁飞处，应退出飞行状态。再次执行查询，确认规则来源从局部区域切回世界。
 4. 将该世界的提示设为空字符串并重载，重复世界禁飞的测试，确认飞行仍受限，同时省略聊天提示。

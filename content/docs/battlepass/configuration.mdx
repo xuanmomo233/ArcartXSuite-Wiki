@@ -96,7 +96,7 @@ xp-curve:
 | `ui.register-ui-on-enable` | boolean | `true` | 模块启动时是否自动注册 UI |
 | `ui.overwrite-ui-files` | boolean | `false` | 是否强制覆盖用户已修改的 UI 文件 |
 
-> `overwrite-ui-files: false` 时，模块更新不会覆盖用户已修改的 UI 文件。设为 `true` 则每次启动强制覆盖（用于恢复默认 UI）。
+要恢复默认布局文件，可在模块启用时使用 `overwrite-ui-files: true`。日常保留 `false`。要为某个战令界面指定自定义 YAML，按[选择模块界面文件](/docs/guide/first-run#选择模块界面文件)填写 `ui.files`。
 
 ### 跨服存储
 

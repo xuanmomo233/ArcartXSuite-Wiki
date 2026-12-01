@@ -9,32 +9,31 @@ description: "配置微软和 LittleSkin 的混合账号认证，支持单服直
 
 ### 生成启动脚本
 
-1. 在游戏服的 `plugins/ArcartX-Suite/config.yml` 找到已有的 `auth` 段，设置以下字段。示例端口 `25599` 要在本机空闲，认证源末尾保留 `?mixed`。
+1. 在游戏服启用 LoginView，编辑 `plugins/ArcartX-Suite/data/loginview/config.yml` 中的 `authlib-injector`。示例端口 `25599` 要在本机空闲，认证源末尾保留 `?mixed`。
 
    ```yaml
-   auth:
+   authlib-injector:
      enabled: true
      yggdrasil-source: "https://littleskin.cn/api/yggdrasil?mixed"
-     mixed-proxy-host: "127.0.0.1"
      mixed-proxy-port: 25599
    ```
 
-2. 启动游戏服，在控制台执行 `axs auth setup`。看到根目录生成 `start-mixed-auth.bat` 和 `start-mixed-auth.sh` 后停服。这一步只需要 Suite 的认证工具。游戏内执行该命令需要 `arcartxsuite.admin` 和 `arcartxsuite.auth.admin`。
+2. 启动游戏服，在控制台执行 `axs auth setup`。看到根目录生成 `start-mixed-auth.bat` 和 `start-mixed-auth.sh` 后停服。游戏内执行该命令需要 `arcartxsuite.admin` 和 `arcartxsuite.auth.admin`。
 
 ### 配置游戏服入口
 
-在 `server.properties` 设置 `online-mode=true`，按[直连服的转发设置](/docs/loginview/getting-started#直连服的转发设置)关闭当前核心的玩家信息转发。对于没有 Mojang 聊天签名密钥的档案，在支持该设置的服务端将 `enforce-secure-profile=false`。启用 LoginView，在 `plugins/ArcartX-Suite/authentication.yml` 写入下例。示例中的网关端口与上一步一致，已有服保留自己的 `realm-id`。
+在 `server.properties` 设置 `online-mode=true`，按[直连服的转发设置](/docs/loginview/getting-started#直连服的转发设置)关闭当前核心的玩家信息转发。对于没有 Mojang 聊天签名密钥的档案，在支持该设置的服务端将 `enforce-secure-profile=false`。将下例中的字段合并到 LoginView 的 `config.yml`。网关端口须与启动脚本一致，使用既有账户库时填该库对应的 `realm-id`。
 
 ```yaml
-schema-version: 1
-backend: standalone
-realm-id: local
-ingress:
-  type: local-mixed
-  gateway-url: http://127.0.0.1:25599
-requirements:
-  terms: false
-  qq-binding: false
+authentication:
+  backend: standalone
+  realm-id: local
+  ingress:
+    type: local-mixed
+    gateway-url: http://127.0.0.1:25599
+  requirements:
+    terms: false
+    qq-binding: false
 ```
 
 Windows 运行 `.\start-mixed-auth.bat`，Linux 运行 `bash ./start-mixed-auth.sh`。脚本先启动网关，再带着指向该网关的 `-javaagent` 参数启动游戏服。接到面板前，检查脚本里的 Java、游戏服 JAR 和内存参数，按原来的开服设置调整，并保留网关启动命令和 `-javaagent`。面板的实际启动命令应运行此脚本。然后[验证账号来源](#验证身份与准入)。
@@ -95,22 +94,22 @@ auth-forwarding:
 
 ### 配置子服信任项
 
-在 `lobby` 子服启用 LoginView，子服的 Suite `config.yml` 保持 `auth.enabled: false`。把下例写入子服的 `plugins/ArcartX-Suite/authentication.yml`，替换公钥后重启子服。
+在 `lobby` 子服启用 LoginView。将下例中的字段合并到子服的 `plugins/ArcartX-Suite/data/loginview/config.yml`，替换公钥后启动子服。网关由代理运行，子服的 `authlib-injector.enabled` 保持 `false`。
 
 ```yaml
-schema-version: 1
-backend: standalone
-realm-id: network
-ingress:
-  type: signed-proxy
-  audience: lobby-node
-  trusted-proxies:
-    - issuer: proxy-main
-      public-key: "替换为代理日志中的完整公钥"
-      providers: [microsoft, littleskin]
-requirements:
-  terms: false
-  qq-binding: false
+authentication:
+  backend: standalone
+  realm-id: network
+  ingress:
+    type: signed-proxy
+    audience: lobby-node
+    trusted-proxies:
+      - issuer: proxy-main
+        public-key: "替换为代理日志中的完整公钥"
+        providers: [microsoft, littleskin]
+  requirements:
+    terms: false
+    qq-binding: false
 ```
 
 逐项对齐两端。`targets.lobby.realm` 对应子服的 `realm-id`，`targets.lobby.audience` 对应 `ingress.audience`，代理的 `issuer` 对应信任列表中的 `issuer`。添加另一台子服时，在 `targets` 增加该服的注册名，并按它的目标标识填写对应的子服配置。
@@ -129,7 +128,7 @@ requirements:
 
    Linux 使用 `AXS_MIXED_CENTER_ORIGIN=https://auth.example.net bash ./start-mixed-auth.sh`。用面板或系统服务管理进程时，把这个变量设置在实际运行脚本的服务环境里。
 
-3. 单服沿用 `backend: standalone` 和 `ingress.type: local-mixed`。代理子服沿用 `backend: standalone` 和 `ingress.type: signed-proxy`，在每个接收中心账号的子服将 `trusted-proxies[].providers` 改为 `[microsoft, littleskin, center]` 并重启。混合入口的条款和绑定由游戏服的 `authentication.yml` 配置。
+3. 单服使用 `backend: standalone` 和 `ingress.type: local-mixed`。代理子服使用 `backend: standalone` 和 `ingress.type: signed-proxy`。在每个接收中心账号的子服将信任项的 `providers` 设为 `[microsoft, littleskin, center]`，然后执行 `axs reload loginview`。混合入口的条款和绑定配置在 LoginView 的 `authentication` 节。
 4. 启动器经官网授权，按[兑换 Minecraft 会话](/docs/loginview/external-api#兑换-minecraft-会话)取得中心档案，使用返回的档案和凭据启动客户端。中心为账号分配独立的 `AXS_` 档案，进服后可查到来源 `center`。
 
 ### 加入独立认证服务

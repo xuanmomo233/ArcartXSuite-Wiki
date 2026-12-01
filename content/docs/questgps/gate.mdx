@@ -14,7 +14,6 @@ description: "按主线任务进度设置分类和玩法入口的解锁条件。
 | `gate.blocked-command-prefixes` | `List<String>` | `["warp", "rtp", "shop"]` | 未过关时拦截的命令前缀（不含 `/`） |
 | `gate.blocked-module-entries` | `List<String>` | `[]` | 未过关时锁定的模块入口 ID |
 | `gate.blocked-event-rule-ids` | `List<String>` | `[]` | 未过关时跳过的 EventPacket 玩家实时规则 ID |
-| `gate.deny-message` | `String` | `"&c你需要先完成必要主线任务。"` | 拦截提示消息 |
 | `gate.deny-chat-card` | `String` | `""` | 可选，ArcartX 聊天卡片 ID |
 | `gate.deny-subtitle` | `String` | `""` | 可选，Suite announcer 字幕组 ID |
 
@@ -101,7 +100,7 @@ EventPacket 在执行带在线玩家的实时信号或事件动作前检查门�
 
 | 提示方式 | 配置字段 | 条件 |
 |---|---|---|
-| 聊天消息 | `gate.deny-message` | 始终发送 |
+| 聊天消息 | `messages.yml` 的 `gate.deny-message` | 始终发送 |
 | 聊天卡片 | `gate.deny-chat-card` | 非空时发送（需 Chat 模块） |
 | 字幕 | `gate.deny-subtitle` | 非空时播放（需 Announcer 模块） |
 
@@ -117,6 +116,12 @@ gate:
     - "suite_demo_hunt"
   blocked-module-entries:
     - "abyss.button_trial"
+```
+
+在 QuestGPS 的 `messages.yml` 中填写聊天提示。
+
+```yaml
+gate:
   deny-message: "&e请先完成初次讨伐。"
 ```
 

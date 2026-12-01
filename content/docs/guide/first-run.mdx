@@ -1,11 +1,11 @@
 ---
 title: "本体安装与配置"
-description: "从准备环境、安装本体到绑定云端、启用模块，完成 config.yml 配置与首次验证。"
+description: "准备服务端环境，绑定云端模块或激活付费客户包，完成 config.yml 配置与首次验证。"
 ---
 
-依次[准备环境](#准备环境)、[安装本体](#安装本体)和[绑定云端账号](#云端账号与服务器绑定)，再完成[首次验证](#首次验证与下一步)。
+先[准备环境](#准备环境)，按自己的安装来源选择[云端模块](#云端账号与服务器绑定)或[付费客户包](#付费客户包安装)，再完成[首次验证](#首次验证与下一步)。
 
-安装和更新时以[云端下载中心](https://cloud.021209.xyz/download)的当前发行版为准。部署前请核对[版本区别](/docs/guide#版本区别)和模块的前置插件。
+部署前核对[免费云端与付费客户包的使用条件](/docs/guide#版本区别)，并准备模块需要的前置插件。
 
 ## 准备环境
 
@@ -15,7 +15,7 @@ Suite 支持多种 Minecraft 版本。先确定游戏服使用的 Minecraft 版�
 | --- | --- | --- |
 | Minecraft 服务端与 Java | Suite 主线的服务端基线为 Minecraft 1.20.1 及以上的 Spigot / Paper，Java 至少为 17。选择 Suite 和 ArcartX 均支持的组合，Java 同时满足所选服务端的要求。 | 在游戏服实际使用的启动环境执行 `java -version`；使用面板时，核对实例选择的 Java。 [Paper 的 Java 要求](https://docs.papermc.io/paper/getting-started/#requirements) |
 | ArcartX 服务端 | 选择支持当前 Minecraft 版本和服务端类型的 ArcartX 发行版。 | 将 ArcartX 服务端插件放入 `plugins/`。 [ArcartX 下载](https://arcartx.com/resources/16/) |
-| Suite 本体 | 支持 Windows x86_64 和 Linux x86_64。按游戏服的系统选择对应 JAR。 | 登录云端，在「下载中心 → 游戏服本体」下载 `ArcartX-Suite` JAR。 [Suite 云端下载中心](https://cloud.021209.xyz/download) |
+| Suite 本体 | 支持 Windows x86_64 和 Linux x86_64。按游戏服的系统选择安装文件。 | 免费云端用户从「下载中心 → 游戏服本体」下载。付费客户使用客户包中的安装文件。 [Suite 云端下载中心](https://cloud.021209.xyz/download) |
 | 玩家客户端 | 按游戏服的入服版本要求，从 ArcartX 版本表选择可用的 Minecraft 版本与加载器组合，再核对客户端构建与 ArcartX 服务端的兼容性。 | 将对应的 ArcartX 客户端 Mod 及该构建要求的前置 Mod 放入所用游戏实例的 `mods/`。 [ArcartX 版本表](https://wiki.arcartx.com/docs/arcartx_v2) |
 
 使用地图或物品提示时，按对应模块页的要求选择作者发放的客户端扩展。 [地图客户端](/docs/map/client-mod) · [物品提示客户端](/docs/tooltip/client-mod)
@@ -24,7 +24,7 @@ Suite 支持多种 Minecraft 版本。先确定游戏服使用的 Minecraft 版�
 
 1. 停服后，将 ArcartX 服务端插件和 Suite 本体放入游戏服的 `plugins/`。
 2. 启动服务器，在控制台确认 ArcartX 启用。如果 Suite 提示正在准备运行库，等启动完成后再执行 `axs status`。确认命令能返回状态，并找到生成的 `plugins/ArcartX-Suite/config.yml`。
-3. 停服后按下方步骤填写云端账号信息，启动后装备公告模块。
+3. 停服后按对应流程填写云端账号信息，再启动游戏服确认模块状态。
 
 启动服务器前，请确认游戏服可以通过 HTTPS 访问 Suite 云端。
 
@@ -35,18 +35,33 @@ Suite 支持多种 Minecraft 版本。先确定游戏服使用的 Minecraft 版�
 | `plugins/ArcartX-Suite/config.yml` | 本体主配置、全局功能与模块开关 |
 | `plugins/ArcartX-Suite/data/<模块ID>/` | 对应模块的配置和定义文件；首次成功加载后再查找 |
 | `plugins/ArcartX-Suite/data/<模块ID>/config.yml` | 该模块自己的主配置，公告、商店等定义文件的具体位置见对应模块页 |
-| `plugins/ArcartX-Suite/ui/<模块ID>/<界面文件名>.yml` | 模块导出的界面文件，目录和文件名均不带版本号 |
+| `plugins/ArcartX-Suite/ui/<模块ID>/<界面文件名>.yml` | 模块导出的界面文件和服主放入的自定义界面文件 |
 | 模块目录中的 `messages.yml` | 提示文字，仅适用于提供该文件的模块 |
 | 模块目录中的奖励、商品、任务等子目录 | 具体业务内容，路径以模块文档为准 |
 
 
 在服务器插件目录修改主配置来选择启用的功能。公告、鱼类、菜单和奖励等内容，请在对应模块的配置中填写。
 
+## 选择模块界面文件
+
+模块支持 `ui.files` 时，键使用默认界面文件名去掉 `.yml`，值填写实际使用的 YAML 文件名。以公告 HUD 为例，将 `announcer_custom.yml` 放进 `plugins/ArcartX-Suite/ui/announcer/`，再在 `plugins/ArcartX-Suite/data/announcer/config.yml` 中合并下例。
+
+```yaml
+ui:
+  files:
+    announcer_hud: announcer_custom.yml
+    subtitle_hud: subtitle_hud.yml
+```
+
+文件名使用 `.yml` 后缀，文件放在所属模块的界面目录中。保留原界面所需的包处理器和动作参数，执行 `axs reload announcer` 后检查公告。界面 ID 依然由模块的界面设置决定。要恢复默认布局，将对应值填写为默认文件名。
+
+LoginView 只有一份登录界面，在其 `ui.ui-file` 填写文件名。 [登录界面配置](/docs/loginview/configuration#界面配置)
+
 ## 首次配置项目
 
 | 配置区域 | 用途 | 第一次如何处理 |
 | --- | --- | --- |
-| `cloud` | 连接云端账号、识别服务器并获取装备的模块 | 使用云端模块时填写账号信息 |
+| `cloud` | 绑定云端模块或激活本地客户包 | 填写对应账号的 QQ 与验证密匙 |
 | `modules` | 选择允许启用的模块 | 按需求开启功能，关闭暂时不用的模块 |
 | `currencies` | 定义价格、奖励和费用使用的货币 | 与实际安装的经济插件对应 |
 | `storage` | 选择本地数据库或 MySQL | 普通单服保留 `sqlite` 即可 |
@@ -83,6 +98,7 @@ cloud:
 | `qq` | 空文本 | 云端注册账号的 QQ 号，保留引号 |
 | `apiKey` | 空文本 | 从后台“设置 → 验证密匙”复制，不是账号登录密码 |
 | `server-code` | 空文本 | 首次绑定时留空，成功后自动填写；已有值时保留 |
+| `module-source` | `cloud` | 云端发行可通过 `cloud` 下载模块，或用 `local` 从模块目录读取已取得的配套构件。云端发行的两种来源都需要云端授权 |
 | `debug` | `false` | 云端连接诊断日志，日常使用保留默认 |
 
 1. 在 [Suite 云端平台](https://cloud.021209.xyz/)注册并登录服主账号，打开「设置 → 验证密匙」复制当前密匙。
@@ -92,9 +108,17 @@ cloud:
 
 正式云端模块可免费装备。先在后台为目标服务器装备模块，再通过本地 `enabled` 开关允许加载。已有服务器保留 `server-code`，通过 `axs sync` 刷新装备。
 
+## 付费客户包安装
+
+1. 确认分发方已为你的云端 QQ 开通付费包授权。选择与游戏服操作系统对应的安装包，把包内的 `plugins/` 目录合并到游戏服根目录，保留已有配置和玩家数据。包内包含本体、`.axb` 模块及所需运行库。
+2. 在本体 `config.yml` 的 `cloud` 下填入自己的 `qq` 和 `apiKey`。本体直接读取 `plugins/ArcartX-Suite/modules/` 中的模块，配合本地 `modules.<模块ID>.enabled` 选择需要启用的功能。
+3. 首次启动时保持游戏服可通过 HTTPS 访问主云。验证成功后，本体把本地授权保存在 `plugins/ArcartX-Suite/.customer-activation`。执行 `axs status` 确认实际启用的模块。
+
+后续启动时，机器指纹或本地 IPv4 地址集合任一项与授权记录匹配，即可离线启动。两项均不匹配，或授权文件不可读取时，需要联网核验。保留本地授权文件与对应账号配置。
+
 ## 模块启用开关
 
-`modules` 中的名称是模块 ID，`enabled` 决定是否允许加载。默认文件为列出的模块开启开关，实际可用情况仍取决于装备状态与前置插件。
+`modules` 中的名称是模块 ID，`enabled` 决定是否允许加载。实际可用情况取决于云端装备或本地授权、模块文件和前置插件。
 
 ```yaml
 modules:

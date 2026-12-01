@@ -91,11 +91,10 @@ navigation:
 | `gate.blocked-command-prefixes` | 要限制的命令前缀，不带 `/` |
 | `gate.blocked-module-entries` | 已支持门禁的模块入口 ID |
 | `gate.blocked-event-rule-ids` | 未满足要求时不触发的 EventPacket 规则 |
-| `gate.deny-message` | 拦截提示文字 |
 | `gate.deny-chat-card` / `gate.deny-subtitle` | 按需使用的卡片或字幕组 ID |
 
 完整例子见[主线门禁](/docs/questgps/gate)。玩家任务数据仍由 Chemdah 保存，QuestGPS 只读取状态，不单独配置任务数据库。
 
 ## 消息文件
 
-在 `plugins/ArcartX-Suite/data/questgps/messages.yml` 修改命令帮助、状态输出和导航提示。保留原消息中的 `{0}`、`{1}` 等参数，保存后执行 `axs reload questgps`。门禁拦截文案从上面的 `gate.deny-message` 配置。
+在 `plugins/ArcartX-Suite/data/questgps/messages.yml` 修改命令帮助、状态输出和导航提示。保留原消息中的 `{0}`、`{1}` 等参数，保存后执行 `axs reload questgps`。门禁拦截文案使用同一文件的 `gate.deny-message`。

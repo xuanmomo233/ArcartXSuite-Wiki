@@ -78,7 +78,7 @@ description: "按控制台提示查找启动、账号绑定、模块启用、数
 
 **含义：** 缺少云端账号信息，无法完成首次绑定。
 
-**处理：** 按[主配置说明](/docs/guide/first-run#云端账号与服务器绑定)填写注册账号 QQ 与后台验证密匙，确认保存的是当前服务器使用的 `config.yml`，然后重启检查。
+**处理：** 按[云端绑定](/docs/guide/first-run#云端账号与服务器绑定)或[付费客户包安装](/docs/guide/first-run#付费客户包安装)填写账号 QQ 与后台验证密匙，确认保存的是当前服务器使用的 `config.yml`，然后重启检查。
 
 ### 服务器尚未绑定，无法同步
 
@@ -114,7 +114,7 @@ description: "按控制台提示查找启动、账号绑定、模块启用、数
 
 ### 本地受保护模块不可用，请安装同批次的……
 
-**处理：** 核对本体和 `.axb` 是否来自同一客户包，确认模块文件在 `plugins/ArcartX-Suite/modules/`。首次取钥需要联网。取钥被拒绝时，在「我的授权」核对交付、绑定名额和服务器码。
+**处理：** 核对本体与 `.axb` 是否配套，检查模块文件位于 `plugins/ArcartX-Suite/modules/`。付费客户包首次启动需要联网。激活被拒绝时，核对填写的 QQ 和验证密匙，并向分发方确认该账号的付费包授权。 [付费客户包安装](/docs/guide/first-run#付费客户包安装)
 
 ### 模块……加载失败：可能缺少依赖或该模块已在 config.yml 中关闭
 
@@ -126,7 +126,7 @@ description: "按控制台提示查找启动、账号绑定、模块启用、数
 
 ### 批量配置同步需要客户版有效授权
 
-`/axs config apply all` 需要客户水印版本体和当前服务器上的有效席位。免费云端版可用 `/axs config apply <模块ID>` 应用该模块的修复建议。
+`/axs config apply all` 需要已激活的付费客户包。免费云端版可用 `/axs config apply <模块ID>` 应用该模块的修复建议。
 
 ### 配置诊断：……ERROR / ……WARN / ……INFO
 
@@ -206,8 +206,8 @@ description: "按控制台提示查找启动、账号绑定、模块启用、数
 
 ### 登录界面（loginview）
 
-- **“宿主认证运行时未就绪”**。核对宿主 `authentication.yml` 的后端与入口，以及节点和中心是否可达。修改认证配置后重启宿主。[登录故障排查](/docs/loginview/commands#故障排查)
-- **“游戏内密码要求 online-mode=false，且游戏服关闭代理转发”**。核对游戏服实际生效的在线模式与转发设置。如果日志仍要求回环地址，检查是否在运行旧版本体。[设置离线直连](/docs/loginview/password-login#设置离线直连)
+- **“宿主认证运行时未就绪”**。核对 `data/loginview/config.yml` 的 `authentication` 节，以及节点与认证中心的连接。修正后重载 LoginView。 [登录故障排查](/docs/loginview/commands#故障排查)
+- **“游戏内密码要求 online-mode=false，且游戏服关闭代理转发”**。核对游戏服实际生效的在线模式与转发设置，确认玩家直接连接这台游戏服。 [设置离线直连](/docs/loginview/password-login#设置离线直连)
 - **“认证存储初始化失败”**。核对宿主存储配置及数据库可用性。中心模式下核对中心进程、节点密钥和连接地址，再用测试账号复核准入。[游戏节点配置](/docs/loginview/center#游戏节点配置)
 
 ### 物品提示（tooltip）

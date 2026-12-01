@@ -13,11 +13,11 @@ description: "调整sign-in.yml 签到奖励、rewards.yml 时长奖励；附字
 | `settings.client-sync-delay-ticks` | `long` | `50` | 玩家客户端初始化后延迟多少 tick 推送进度变量 |
 | `settings.timezone` | `String` | `""` | 跨天判定时区，留空使用服务器默认时区；海外服务器可设为 `Asia/Shanghai` |
 
-### 提示文字（messages）
+### 提示文字（`messages.yml`）
 
 | 字段 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `messages.done` | `String` | `§c所有阶段已领取` | 今日在线阶段全部完成后的客户端标题文案 |
+| `online-status.done` | `String` | `§c所有阶段已领取` | 今日在线阶段全部完成后的客户端标题文案 |
 
 ### 模板变量（variables）
 
@@ -152,9 +152,6 @@ time-bonus:
 | 字段 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `reminder-on-join` | `boolean` | `true` | 玩家进服时是否提醒未签到 |
-| `messages.sign-in-success` | `String` | — | 签到成功消息（支持 `{streak}` `{total}` `{date}` `{day}`） |
-| `messages.sign-in-repeat` | `String` | — | 重复签到消息 |
-| `messages.sign-in-reminder` | `String` | — | 进服提醒消息 |
 | `base-commands` | `List<String>` | — | 每次签到执行的命令（支持 `{player}` `{streak}` `{total}` `{date}` `{day}`） |
 | `base-rewardText` | `String` | — | 基础签到奖励描述 |
 | `base.mail.presets` | `List<String>` | — | 基础签到邮件预设列表 |
@@ -167,10 +164,8 @@ time-bonus:
 |---|---|---|---|
 | `makeup.enabled` | `boolean` | `true` | 是否启用补签功能 |
 | `makeup.card-name` | `String` | `补签卡` | 补签卡显示名称 |
-| `makeup.success` | `String` | — | 补签成功消息（支持 `{card}` `{cards}` `{date}`） |
-| `makeup.no-card` | `String` | — | 补签卡不足消息 |
-| `makeup.invalid-date` | `String` | — | 日期无效消息 |
-| `makeup.already-signed` | `String` | — | 该日期已签到消息 |
+
+签到结果、重复签到和进服提醒在 `messages.yml` 的 `sign-in` 节配置。补签结果在同一文件的 `makeup` 节配置，支持 `{card}`、`{cards}` 和 `{date}`。
 
 ### 里程碑奖励
 

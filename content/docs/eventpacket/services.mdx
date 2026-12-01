@@ -45,8 +45,14 @@ animals: false
 skip-named: true
 entity-types: []
 excluded-types: []
-warning-message: "&e将在 {seconds} 秒后清理实体。"
-result-message: "&a已清理 {count} 个实体。"
+```
+
+同目录的 `messages.yml` 支持以下清理通知字段。
+
+```yaml
+cleanup:
+  warning-message: "&e将在 {seconds} 秒后清理实体。"
+  result-message: "&a已清理 {count} 个实体。"
 ```
 
 `worlds` 留空时检查所有已加载世界。可以在 `entity-types` 添加指定 Bukkit 实体类型，并用 `excluded-types` 保留指定类型。玩家始终保留，`skip-named` 默认保护有自定义名称的实体。`work-per-tick` 取 1 至 512，限制每 tick 处理的实体、区块和世界步骤数量。上一轮处理完毕后开始计算下一轮间隔。预告设为 0 秒或留空对应消息即可静默处理。

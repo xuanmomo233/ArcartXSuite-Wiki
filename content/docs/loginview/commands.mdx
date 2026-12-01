@@ -13,7 +13,7 @@ description: "服主进行账号管理与故障排查时，可在这里查询命
 | `/axs loginview status` | 检查模块指令是否已注册 | 返回 LoginView 负责界面、宿主负责认证的说明 |
 | `/axs loginview account <玩家>` | 查询本服在线玩家的账号 | 显示账号 ID、登记状态、身份来源、验证结果、游戏准入及当前阶段 |
 | `/axs loginview open <玩家>` | 为在线玩家重新打开当前步骤 | 待登录或待准入的玩家看到相应界面，已放行的本服密码玩家可修改密码 |
-| `/axs reload loginview` | 修改界面打开延迟后 | 模块重新读取延迟并注册内置界面。修改 `authentication.yml` 需要重启游戏服 |
+| `/axs reload loginview` | 修改模块配置后 | 按 `data/loginview/config.yml` 重新读取配置并注册所选界面。认证策略变化后，在线玩家按所设策略重新验证 |
 | `/axs unload loginview` | 管理员主动停止使用该模块 | Suite 解除 LoginView 的限制，其他插件继续管理自己的进服规则 |
 
 ## 账号管理界面

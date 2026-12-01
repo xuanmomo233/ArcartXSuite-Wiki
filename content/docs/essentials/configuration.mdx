@@ -116,13 +116,12 @@ warps:
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `moderation.ban-message` | `string` | `&c你已被服务器封禁。\n&7原因: {reason}\n&7到期: {expiry}` | 封禁踢出消息（支持 `&` 颜色码与占位符） |
-| `moderation.kick-message` | `string` | `&c你已被踢出服务器。\n&7原因: {reason}` | 踢出消息 |
-| `moderation.mute-message` | `string` | `&c你已被禁言，无法发送消息。\n&7到期: {expiry}` | 禁言消息（发给被禁言玩家） |
 | `moderation.max-warnings-before-ban` | `int` | `5` | 触发自动封禁的累计警告数（0=不自动封禁） |
 | `moderation.warning-expire-days` | `int` | `30` | 警告记录过期天数（0=永不过期） |
 | `moderation.allow-offline-bans` | `boolean` | `true` | 允许封禁服务端已知的离线玩家 |
 | `moderation.history-page-size` | `int` | `10` | 每页处罚历史的条数（1–25） |
+
+封禁、踢出和禁言提示在 `messages.yml` 的 `moderation-text` 节配置。飞行、传送、家和砍树等操作反馈在同一文件的 `gameplay` 节配置。
 
 > 消息占位符：`{reason}` 封禁原因、`{expiry}` 到期时间（永久封禁显示"永久"）、`{player}` 玩家名、`{operator}` 操作者。
 

@@ -9,17 +9,17 @@ description: "为微软在线直连的游戏服配置原生会话验证，确认
 
 在 `server.properties` 设置 `online-mode=true`，按[直连服的转发设置](/docs/loginview/getting-started#直连服的转发设置)关闭当前核心的玩家信息转发。以正常游戏服启动命令运行，保持 Minecraft 原生微软会话服务。如果这台服正在用混合启动脚本接收 LittleSkin 等账号，请沿用[单服混合认证](/docs/loginview/mixed-login#单服混合认证)。
 
-启用 LoginView 后，在 `plugins/ArcartX-Suite/authentication.yml` 使用下例。`local` 是新服示例，已有服保留自己的 `realm-id`。
+启用 LoginView 后，把下例中的字段合并到 `plugins/ArcartX-Suite/data/loginview/config.yml` 的 `authentication` 中。`local` 是示例标识，使用既有账户库时填该库对应的 `realm-id`。
 
 ```yaml
-schema-version: 1
-backend: standalone
-realm-id: local
-ingress:
-  type: online
-requirements:
-  terms: false
-  qq-binding: false
+authentication:
+  backend: standalone
+  realm-id: local
+  ingress:
+    type: online
+  requirements:
+    terms: false
+    qq-binding: false
 ```
 
 ## 验证在线账号

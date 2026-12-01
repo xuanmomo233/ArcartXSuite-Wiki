@@ -12,7 +12,7 @@ description: "搭建固定楼层、配置房间触发，复用可保存和粘贴
 1. 先建场景，让入口房和战斗房之间有真实可走的走廊。`rooms` 列表不会替你生成这条走廊。
 2. 在 `rooms.yml` 为两个房间各写 `region` 和 `spawn`。原点不偏移时，直接使用设计世界坐标。
 3. 在战斗房填写门洞盒，检查门洞完整覆盖通路。门关闭时填入锁门材质，房间清理后还原。
-4. 在 `floors.yml` 建一层，把两个房间 ID 加入 `rooms`，把战斗房指定为 `boss-room`。
+4. 在 `floors.yml` 建一层，把入口房 ID 加入 `rooms`，把战斗房 ID 单独填到 `boss-room`。
 5. 模板设置 `mode: floors`，进本检查入口位置、走廊、锁门、清怪和层结束。
 
 先验证固定区域布局。需要随机选房或拼接构件时，再阅读[ProcGen 构件制作](/docs/abyss/procgen)。
@@ -48,9 +48,9 @@ floors:
     name: "第 1 层"
     source: region              # region=固定区域 | pool=schematic 随机拼接
     spawn: "0,65,0,90,0"        # 层入口站位（region 绝对坐标）
-    rooms: [entry, combat_a, altar_a, combat_b, boss_1, chest_a]
-                                # region 模式：本层全部房间的引用集合（顺序不决定推进路线）
-    boss-room: boss_1           # 终点房（显式指定！不配则退回"链尾房"的线性语义）
+    rooms: [entry, combat_a, altar_a, combat_b, chest_a]
+                                # region 模式的普通房间 ID
+    boss-room: boss_1           # 终点房单独填写
     advance: portal             # portal=终点房清完踩出口传送 | auto=清完自动传送
     advance-timeout: 90         # portal 兜底：终点清完 90s 无人踩出口自动推层
     on-enter: [...]             # 层开始脚本
@@ -68,8 +68,9 @@ floors:
 |---|---|
 | `source: region` | 房间已手工建在世界模板里，坐标写世界绝对值 |
 | `source: pool` | 虚空世界 + 房间 `.schem` 随机抽取粘贴（需 WorldEdit/FAWE，进本时校验） |
-| `advance: portal` | 层/房清完激活出口区，玩家踩 `exit` 传送；`advance-timeout` 超时自动推 |
-| `advance: auto` | 清完 3 秒后自动传送下一目标 |
+| `boss-room` | 从 `rooms.yml` 引用终点房。终点房 ID 必须与 `rooms` 或 `pool` 中的 ID 分开填写。省略时以实际房间链的最后一房为终点 |
+| `advance: portal` | 清房后可踩本房的 `exit` 区域推进。终点房清理后，`advance-timeout` 控制无人踩出口时的自动推进等待时间 |
+| `advance: auto` | 普通房清理后等待 3 秒进入下一房。终点房清理后进入下一层，最终层的终点房清理后通关 |
 
 ### 房间定义（rooms.yml）
 
@@ -101,10 +102,11 @@ rooms:
 ### 运行规则
 
 - **探索房间**：玩家可自由选择路线。进入房间会触发该房的 `on-enter` 和锁门规则，`rooms` 的顺序不限制探索。
-- **终点语义**：`boss-room` 显式指定层终点——终点房清完 → 层清 → 进下一层；**非终点房**清完只解锁自家门，不自动传送
+- **自由探索**。使用 `advance: portal` 时，只给终点房配置 `exit`，普通房肃清后即可徒步继续探索。终点房肃清后踩出口进入下一层，最终层的终点房肃清后通关。
 - **多门洞**：`doors` 是列表，一房可配任意多个门洞（锁门时全部填塞、清完还原原方块）；门洞是否通向真房间由 world-init 的建筑布局决定——封死=假门/装饰，通走廊=真通路
 - 房间物化：进本时按层生成房间链；pool 房沿轴粘贴，一切坐标（region/spawn/doors/groups/exit）自动按锚点偏移为绝对值
 - 怪组物化：房内组注册为 `f{层}_r{房序}_{模板id}:{组名}`；`trigger-after` 引用房内短名自动加前缀
+- 战斗房和 Boss 房可用 `opening-group-pool` 随机选择锁门后的首组怪物。候选组、前置波次和配置示例见[随机开场波次](/docs/abyss/encounters#随机开场波次)。
 - 事件：`axs.abyss.room_enter` / `room_clear` / `floor_enter` / `floor_clear`
 - 脚本变量：`{floor}` `{floor_name}` `{floors_total}` `{room}` 写入实例变量
 - 脚本动作：`floor_next`（强制推层）/ `room_lock <房>` / `room_unlock <房>` / `room_status <房> <变量>`
@@ -113,17 +115,17 @@ rooms:
 
 ## 内置示例：元气试炼之地（example）
 
-`abysses/example/` 是一个**零外部资源**即可跑通的元气骑士式**三层迷宫**地牢——`world.template: void` 虚空世界，全部建筑由 `scripts.yml` 的 `world-init` 段用 `fillblocks` 程序化生成（每层 7 房×3 层，40×40 大房（内空 38×38）+ 16×8 走廊物理互连成图，祭坛/Boss 房挑高 22，无需 schematic）。
+`abysses/example/` 是一个在虚空世界中运行的三层迷宫。每层有 7 间房，`scripts.yml` 的 `world-init` 使用 `fillblocks` 搭出房间和走廊。每层的守层门由脚本封住，肃清任意一间配置了开门脚本的战斗房即可进入守层房。
 
 | 层 | 拓扑 | 演示点 |
 |---|---|---|
-| f1 苔痕前哨 | 入口—战斗A—战斗B—Boss / 入口—祭坛 / 战斗B—宝箱 | 向导 NPC（Adyeshach+Chemdah 会话+委托）、随机波次包+休整预告、金币祭坛三选一、Boss 之门（肃清任一战斗房开门） |
-| f2 熔岩矿道 | 入口—战斗A—战斗B—谜题 / 入口—商店 / 战斗B—战斗C—Boss | 商店 UI+台座购买、彩窗提示序列拉杆机关、唤魔者+增援 |
-| f3 深渊王座 | 入口—战斗A—Boss（环形）/ 祭坛—战斗B—宝箱厅 / 战斗B—精英 | 灵魂沙+岩浆块陷阱带（obstacles）、精英卫队房、终层独立宝箱池、凋零+两阶段增援 |
+| f1 苔痕前哨 | 入口经战斗 A 通向守层房，也可以经祭坛前往战斗 B 和宝箱房 | 向导 NPC、首波随机怪组、波次预告、金币祭坛 |
+| f2 熔岩矿道 | 入口经战斗 A 或商店抵达战斗 B，再经战斗 C 前往守层房 | 商店购买、彩窗提示的拉杆机关、唤魔者和增援 |
+| f3 深渊王座 | 入口经战斗 A 通向终层守层房，祭坛支路通向战斗 B、宝箱房和精英房 | 陷阱带、精英卫队、终层奖励和凋零增援 |
 
-**贯穿机制**：击杀掉全队金币（tasks.yml `monster_kill` 事件）、祭坛/商店 `%axsabyss_var_coins%` 条件扣费、每层 Boss 后 `buff_offer` 三选一天赋、`guide_point` 路标链（向导→东廊→首战）、portal 出口垫传送 + 走廊可回溯、房间可任意顺序探索。
+击杀奖励以 `tasks.yml` 的 `monster_kill` 事件累加全队金币。祭坛和商店使用 `%axsabyss_var_coins%` 判断余额。前两层肃清后可以选择祝福，再踩守层房的出口垫前往下一层。最终层肃清后进入通关结算。
 
-**外部配套**：示例模板包含 Chemdah NPC 对话和 `sk_slayer` 任务。展示选项写在任务的 `addon.axs-view` 中。模板加载后将配套文件部署到 Chemdah 对应目录并重载；未安装相关模块时，只使用当前可用的功能。
+示例的可选 Chemdah 配套文件位于 `external/chemdah/`。任务 `sk_slayer` 的展示选项写在 `addon.axs-view` 中。部署位置和任务重载方法见[副本模板目录](/docs/abyss/dungeons)。
 
 ## 区域模板 regions/
 

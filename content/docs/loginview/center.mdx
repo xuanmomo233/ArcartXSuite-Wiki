@@ -13,11 +13,11 @@ description: "部署 Suite AuthCenter 独立认证中心，用官网 OIDC 完成
 
 ## 获取认证中心
 
-认证中心作为独立 Java 进程运行。向发行方或服务器管理员取得与游戏服 Suite 版本对应的认证中心发行包。已有发行包时，解压后直接[编写中心配置](#编写中心配置)。
+认证中心作为独立 Java 进程运行。向分发方取得与游戏服配套的认证中心安装包，解压后[编写中心配置](#编写中心配置)。
 
 ### 从源码构建
 
-有 Suite 源码仓库访问权限时，检出与游戏服相同的版本，在项目根目录执行当前系统对应的命令。下例使用 Suite 3.3.7。[Suite 3.3.7 源码](https://github.com/xuanmomo233/ArcartXSuite/tree/cffb964936ba2ef59dde499200298e4962d88012)
+有 Suite 源码仓库访问权限时，在构建游戏服本体使用的源码目录执行对应命令。
 
 Windows PowerShell
 
@@ -31,7 +31,7 @@ Linux
 ./gradlew :auth-center:distZip -PskipNativeCheck=true
 ```
 
-解压 `auth-center/build/distributions/auth-center-3.3.7.zip`，在解压后的目录保留 `bin/` 和 `lib/`，并按下一节创建配置文件。
+在 `auth-center/build/distributions/` 找到认证中心的 ZIP 安装包。解压后保留其中的 `bin/` 和 `lib/`，并按下一节创建配置文件。
 
 ## 编写中心配置
 
@@ -112,24 +112,24 @@ Linux 在同样的服务环境中运行 `./bin/auth-center "$(realpath center.js
 
 要在**进服后**确认官网身份，玩家需用可通过 Minecraft 在线握手的账号直连该游戏服。将 `server.properties` 设为 `online-mode=true`，按[直连服的转发设置](/docs/loginview/getting-started#直连服的转发设置)检查当前核心，然后启用 LoginView。
 
-将下面的完整节点配置写入 `plugins/ArcartX-Suite/authentication.yml`。在游戏服的运行环境设置 `AXS_AUTH_LOBBY_KEY` 为该节点的密钥，再重启游戏服。
+在 `plugins/ArcartX-Suite/data/loginview/config.yml` 中将整个 `authentication` 节设为下例，保留同级的其他设置。在游戏服的运行环境设置 `AXS_AUTH_LOBBY_KEY` 为该节点的密钥，再启动游戏服。
 
 ```yaml
-schema-version: 1
-backend: center
-realm-id: network
-ingress:
-  type: external
-  audience: lobby-node
-performance:
-  workers: 2
-  queue-capacity: 128
-  renewal-workers: 2
-  renewal-queue-capacity: 4096
-center:
-  url: http://127.0.0.1:25600
-  node-id: lobby
-  key-environment: AXS_AUTH_LOBBY_KEY
+authentication:
+  backend: center
+  realm-id: network
+  ingress:
+    type: external
+    audience: lobby-node
+  performance:
+    workers: 2
+    queue-capacity: 128
+    renewal-workers: 2
+    renewal-queue-capacity: 4096
+  center:
+    url: http://127.0.0.1:25600
+    node-id: lobby
+    key-environment: AXS_AUTH_LOBBY_KEY
 ```
 
 `realm-id` 对应中心的 `realms[].id` 和 `nodes[].realm`，`node-id` 对应 `nodes[].id`，`audience` 对应 `nodes[].audience`。异机节点将 `center.url` 改为转发节点接口的 HTTPS 根地址，并保持两端系统时间同步。条款和绑定在中心设置。[准入要求与登录界面](/docs/loginview/configuration#准入要求)

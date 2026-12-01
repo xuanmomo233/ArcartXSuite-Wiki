@@ -21,7 +21,7 @@ description: "通过封禁、禁言、踢出、警告等命令管理玩家。"
 
 ### 永久封禁（ban）
 
-用 `/ess ban <玩家名或 UUID> [原因]` 永久封禁，在线目标会被踢出。已知离线玩家也可封禁，同名时使用 UUID。提示由 `moderation.ban-message` 设置，开启 `moderation.record-ban-ip` 时同时保存在线目标 IP。
+用 `/ess ban <玩家名或 UUID> [原因]` 永久封禁，在线目标会被踢出。已知离线玩家也可封禁，同名时使用 UUID。提示由 `messages.yml` 的 `moderation-text.ban-message` 设置，开启 `moderation.record-ban-ip` 时同时保存在线目标 IP。
 
 ### 临时封禁（tempban）
 
@@ -44,7 +44,7 @@ description: "通过封禁、禁言、踢出、警告等命令管理玩家。"
 
 ## 踢出（kick）
 
-`/ess kick <玩家> [原因]` 踢出在线玩家，使用 `moderation.kick-message` 模板并全服广播。原因缺省为"无"。
+`/ess kick <玩家> [原因]` 踢出在线玩家，使用 `messages.yml` 的 `moderation-text.kick-message` 模板并全服广播。原因缺省为"无"。
 
 ## 警告与自动封禁（warn）
 

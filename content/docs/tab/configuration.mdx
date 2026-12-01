@@ -18,7 +18,7 @@ player-list:
 
 | 字段 | 用途 |
 | --- | --- |
-| `settings.layout` | `simple` 使用简略布局，`avatar` 额外显示头像和五格延迟信号。各版本均可选择这两种布局。 |
+| `settings.layout` | `simple` 使用简略布局，`avatar` 额外显示头像和五格延迟信号。 |
 | `settings.cross-server-list` | 付费客户水印版的 Velocity 跨服名单开关。单服使用默认值 `false`。 |
 | `display.name-format` | 原版 Tab 显示名的格式。默认空字符串，保留玩家现有的显示名。开启格式不依赖名单规则。 |
 | `player-list.enabled` | 默认 `false`，客户端直接读取原版 Tab 名单。设为 `true` 后启用下方的名单规则。 |
@@ -26,7 +26,7 @@ player-list:
 
 ## 名称与称号格式
 
-`display.name-format` 在旧版和新版服务端都可使用。设置后，Suite 只在名称变化时写入原版 Tab 的显示名。将格式清空并重载，或停用模块时，Suite 会恢复仍由自己设置的名称。即使保留 `player-list.enabled: false`，格式也会生效。
+设置 `display.name-format` 后，Suite 只在名称变化时写入原版 Tab 的显示名。将格式清空并重载，或停用模块时，Suite 会恢复仍由自己设置的名称。保留 `player-list.enabled: false` 时，格式也会生效。
 
 用 `%player_name%` 保留玩家的账号名。这个占位符由 Tab 提供，独立于 PlaceholderAPI。使用其他 PAPI 占位符时，请安装 PlaceholderAPI 并启用对应模块或扩展。未解析的占位符会被省略，格式字符串可使用 `&` 颜色码。
 
@@ -47,7 +47,7 @@ display:
 
 ## 不同版本怎么选
 
-布局决定界面外观。简略布局用 `tab-simple.yml`，头像布局用 `tab-avatar.yml`，两份文件均位于 `plugins/ArcartX-Suite/ui/tab/`。两种布局都支持原版数据和 Suite 自定义数据，升级 Minecraft 版本时可继续使用原布局文件。
+布局决定界面外观。简略布局用 `tab-simple.yml`，头像布局用 `tab-avatar.yml`，两份文件均位于 `plugins/ArcartX-Suite/ui/tab/`。两种布局都支持原版数据和 Suite 自定义数据。
 
 | 服务端与客户端 | 需要的功能 | 配置与界面 |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Suite 在顺序变化时才更新原版顺序，停用或重载模块时会恢�
 
 ## 本服自定义名单
 
-免费云端版和付费客户水印版都支持自定义本服名单。权限组填写组名，例如 `vip` 匹配 Vault 或 LuckPerms 提供的 `vip` 主组，也匹配明确授予玩家的 `group.vip` 权限。原有的 `data/tab/tabs/*.yml` 配置请改写到主配置的 `player-list` 节。
+在主配置的 `player-list` 节设置本服名单。权限组填写组名，例如 `vip` 匹配 Vault 或 LuckPerms 提供的 `vip` 主组，也匹配明确授予玩家的 `group.vip` 权限。
 
 以下示例允许管理员、协管、VIP 和默认组进入名单，排除 `hidden` 组。组内按玩家自己的等级占位符从高到低排列，Alice 和管理员置顶。请将组名、玩家名和占位符替换为本服已配置的值。
 
@@ -119,6 +119,6 @@ player-list:
 
 界面布局和名单来源的选择见[不同版本怎么选](/docs/tab/configuration#不同版本怎么选)。
 
-模块会更新内容仍与上一版默认模板一致的文件。若你改过其中一份，请把新版模板的 `tab-players` 数据包处理、刷新任务和分组样式合并到同名文件，再重载 Tab。
+自定义布局文件放在 `plugins/ArcartX-Suite/ui/tab/`。在主配置的 `ui.files.tab-simple` 或 `ui.files.tab-avatar` 填入对应文件名，再执行 `axs reload tab`。自定义文件保留布局所需的 `tab-players` 包处理器、刷新任务与分组样式。
 
 自定义名单最多显示 80 行，分组标题也占一行。启用付费跨服名单后，符合条件的远端玩家和本服玩家一起筛选、排序、分组和置顶。 [Velocity 跨服名单](/docs/tab/cross-server)

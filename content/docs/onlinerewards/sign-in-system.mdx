@@ -27,9 +27,6 @@ description: "配置每日、连续和累计签到奖励，以及补签卡的使
 | 字段 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `reminder-on-join` | `boolean` | `true` | 玩家进服时是否提醒未签到 |
-| `messages.sign-in-success` | `String` | — | 签到成功消息（支持 `{streak}` `{total}` `{date}` `{day}`） |
-| `messages.sign-in-repeat` | `String` | — | 重复签到消息 |
-| `messages.sign-in-reminder` | `String` | — | 进服提醒消息 |
 | `base-commands` | `List<String>` | — | 每次签到执行的命令（支持 `{player}` `{streak}` `{total}` `{date}` `{day}`） |
 | `base-rewardText` | `String` | — | 基础签到奖励描述 |
 | `base.icon` | `Map` | — | 基础签到 UI 图标（可选，见 [图标](/docs/guide/icons)） |
@@ -38,7 +35,7 @@ description: "配置每日、连续和累计签到奖励，以及补签卡的使
 
 ### 消息变量
 
-签到消息支持以下变量替换：
+在 `messages.yml` 的 `sign-in` 节配置签到反馈时可使用下表中的变量。
 
 | 变量 | 说明 | 示例 |
 |---|---|---|
@@ -49,13 +46,16 @@ description: "配置每日、连续和累计签到奖励，以及补签卡的使
 | `{day}` | 当月第几天 | `15` |
 
 ```yaml
+# messages.yml
+sign-in:
+  success: "§a今日签到成功，连续 {streak} 天，累计 {total} 天。"
+  repeat: "§e今天已经签到过了。"
+  reminder: "§e你今天还没有签到，输入 /signin 即可领取奖励。"
+```
+
+```yaml
 # sign-in.yml
 reminder-on-join: true
-
-messages:
-  sign-in-success: "§a今日签到成功，连续 {streak} 天，累计 {total} 天。"
-  sign-in-repeat: "§e今天已经签到过了。"
-  sign-in-reminder: "§e你今天还没有签到，输入 /signin 即可领取奖励。"
 
 base-commands:
   - "say [签到] {player} 完成了今日签到"
@@ -322,6 +322,11 @@ permission-bonus-groups:
 makeup:
   enabled: true
   card-name: "补签卡"
+```
+
+```yaml
+# messages.yml
+makeup:
   success: "§a已消耗 1 张{card}补签 {date}，当前剩余 {cards} 张。"
   no-card: "§c你的{card}不足，无法补签。"
   invalid-date: "§c只能补签本月今天之前未签到的日期。"
